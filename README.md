@@ -1,5 +1,9 @@
 # Muebles Esperanza · React Native PWA
 
+Repositorio de entrega: https://github.com/Santiago-KM/muebles-esperanza-pwa
+
+Dirección de publicación HTTPS: https://muebles-esperanza-220255.chicpony512.chatgpt.site
+
 Entrega independiente de la app Kotlin original. Interfaz con componentes `View`, `Text`, `TextInput`, `Pressable` y `StyleSheet` importados de `react-native`; Vite los resuelve a `react-native-web`. React Native está declarado como dependencia. Esta entrega tiene como destino web instalable; no genera un APK de React Native.
 
 ## Ejecutar

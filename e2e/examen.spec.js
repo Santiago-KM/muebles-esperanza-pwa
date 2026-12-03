@@ -38,7 +38,8 @@ test('ubicación de entrega, persistencia, notificaciones y fallo de red', async
   await page.getByRole('button', { name: 'Ver detalle', exact: true }).click();
   await expect(page.getByText('Punto de entrega: 21.885300, -102.291600', { exact: false })).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.screenshot({ path: '../output/pwa-evidencias/pedido-movil.png', fullPage: true });
+  await page.getByText('Punto de entrega: 21.885300, -102.291600', { exact: false }).scrollIntoViewIfNeeded();
+  await page.screenshot({ path: '../output/pwa-evidencias/pedido-movil.png' });
   await page.getByRole('button', { name: 'Datos y respaldo', exact: true }).click();
   await page.getByRole('button', { name: 'Activar y probar notificaciones', exact: true }).click();
   await expect(page.getByText('Notificación de prueba enviada al sistema.')).toBeVisible();
