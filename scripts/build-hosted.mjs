@@ -20,8 +20,8 @@ await mkdir(resolve(dist, 'server'), { recursive: true });
 await build({
   stdin: { resolveDir: root, contents: `import { serverResponse } from './src/server/handler.js';
     const assets = ${JSON.stringify(assets)};
-    export default { async fetch(request) {
-      const response = serverResponse(request); if (response) return response;
+    export default { async fetch(request, env = {}) {
+      const response = serverResponse(request, env); if (response) return response;
       if (!['GET','HEAD'].includes(request.method)) return new Response('Método no permitido', {status:405});
       const path = new URL(request.url).pathname;
       const asset = assets[path === '/' ? '/index.html' : path];

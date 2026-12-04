@@ -3,8 +3,9 @@ import { createRoot } from 'react-dom/client';
 import { View, Text, TextInput, Pressable, StyleSheet, useWindowDimensions } from 'react-native';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { deleteRecord, money, price, saveRecord, snapshot, validate } from './domain.js';
-import { load, persist } from './storage.js';
+import { KEY, load, persist } from './storage.js';
 import { locate, notify } from './device.js';
+import { AuthGate } from './auth.jsx';
 import './web.css';
 
 const tabs = [['home', 'Resumen'], ['units', 'Unidades'], ['INSUMO', 'Insumos'], ['MUEBLE', 'Muebles'], ['COMBO', 'Combos'], ['quotes', 'Cotizaciones'], ['orders', 'Pedidos'], ['settings', 'Datos y respaldo']];
@@ -27,8 +28,8 @@ function Lines({ lines, options, onChange }) {
   </View>)}<Button secondary disabled={!options.length} onPress={() => onChange([...lines, { productId: options.find(p => !lines.some(l => l.productId === p.id))?.id ?? '', quantity: '1' }])}>Agregar línea</Button></View>;
 }
 
-function App() {
-  const [initial] = useState(() => { try { return { db: load() }; } catch (e) { return { error: `No se pudo abrir el almacenamiento: ${e.message}. Puedes restaurar un respaldo; los datos originales no se han reemplazado.` }; } });
+function App({ workspace }) {
+  const [initial] = useState(() => { try { return { db: workspace ? workspace.getSnapshot().db : load() }; } catch (e) { return { error: `No se pudo abrir el almacenamiento: ${e.message}. Puedes restaurar un respaldo; los datos originales no se han reemplazado.` }; } });
   const [db, setDb] = useState(initial.db);
   const [error, setError] = useState(initial.error ?? '');
   const [message, setMessage] = useState('');
@@ -52,12 +53,13 @@ function App() {
     const timer = setTimeout(() => setSplash(false), 700);
     const net = () => setOnline(navigator.onLine);
     const prompt = e => { e.preventDefault(); setInstall(e); };
-    const storage = () => { try { const next = load(); setDb(next); setExchange(next.exchange); setForm(null); setRemove(null); setDetail(null); setMessage('Datos actualizados desde otra pestaña.'); } catch (e) { setError(e.message); } };
+    const storage = event => { if (workspace) return; try { const next = load(); setDb(next); setExchange(next.exchange); setForm(null); setRemove(null); setDetail(null); setMessage('Datos actualizados desde otra pestaña.'); } catch (e) { setError(e.message); } };
+    const unsubscribe = workspace?.subscribe(() => { const next = workspace.getSnapshot().db; setDb(next); setExchange(next.exchange); });
     addEventListener('online', net); addEventListener('offline', net); addEventListener('beforeinstallprompt', prompt); addEventListener('storage', storage);
-    return () => { clearTimeout(timer); removeEventListener('online', net); removeEventListener('offline', net); removeEventListener('beforeinstallprompt', prompt); removeEventListener('storage', storage); };
-  }, []);
+    return () => { unsubscribe?.(); clearTimeout(timer); removeEventListener('online', net); removeEventListener('offline', net); removeEventListener('beforeinstallprompt', prompt); removeEventListener('storage', storage); };
+  }, [workspace]);
   const run = fn => { setError(''); setMessage(''); try { fn(); } catch (e) { setError(e.message); } };
-  const commit = (next, msg) => { persist(next); setDb(next); setMessage(msg); setForm(null); setRemove(null); setDetail(null); };
+  const commit = (next, msg) => { if (workspace) workspace.save(next); else persist(next); setDb(next); setMessage(msg); setForm(null); setRemove(null); setDetail(null); };
   const navigate = key => { setTab(key); setForm(null); setRemove(null); setDetail(null); setSearch(''); setError(''); setMessage(''); setRemote(null); };
   const collection = ['INSUMO', 'MUEBLE', 'COMBO'].includes(tab) ? 'products' : tab;
   const records = db && ['products', 'units', 'quotes', 'orders'].includes(collection) ? db[collection].filter(r => (collection !== 'products' || r.type === tab) && `${r.name} ${r.customer ?? ''}`.toLocaleLowerCase('es').includes(search.toLocaleLowerCase('es'))) : [];
@@ -132,7 +134,7 @@ function App() {
       <View style={[s.sidebar, width < 850 && { width: '100%', padding: 20 }]}>
         <Text style={s.brand}>M / E</Text><Text style={s.brandName}>Muebles{width >= 850 ? '\n' : ' '}Esperanza</Text><Text style={s.sidebarSub}>GESTIÓN DEL TALLER</Text>
         <View accessibilityRole="navigation" style={[s.nav, width < 850 && { flexDirection: 'row', flexWrap: 'wrap' }]}>{tabs.map(([key, label]) => <Pressable accessibilityRole="button" accessibilityState={{ selected: tab === key }} key={key} onPress={() => navigate(key)} style={[s.navItem, tab === key && { backgroundColor: '#ffffff22' }]}><Text style={s.navText}>{label}</Text></Pressable>)}</View>
-        <Text style={s.sidebarSub}>REACT NATIVE · EDICIÓN LOCAL</Text>
+        <Text style={s.sidebarSub}>REACT NATIVE · {workspace ? 'SUPABASE' : 'EDICIÓN LOCAL'}</Text>
       </View>
       <View style={[s.main, width < 600 && { padding: 18 }]}>
         <View style={s.topline}><Text style={s.eyebrow}>MUEBLES ESPERANZA / TALLER</Text><Text style={s.status}>{online ? 'Con conexión' : 'Sin conexión'} · Datos locales</Text></View>
@@ -171,6 +173,7 @@ function App() {
           </View>)}
         </>}
         {(tab === 'settings' || !db) && <>
+          {workspace && localStorage.getItem(KEY) !== null && <View style={s.card}><Text style={s.cardTitle}>Datos de la versión anterior</Text><Text style={s.body}>Este navegador tiene una copia de la edición sin cuentas. Puedes revisarla e importarla expresamente a la cuenta abierta. La copia original se conserva.</Text><Button secondary onPress={() => run(() => setRestoring(load()))}>Revisar copia anterior</Button></View>}
           {db && <View style={s.card}><Text style={s.cardTitle}>Catálogo remoto</Text><Text style={s.body}>Consulta el catálogo de ejemplo de nuestra API. La importación agrega solamente registros faltantes y conserva tus cambios y documentos locales. Requiere conexión.</Text><View style={s.row}><Button disabled={busy} onPress={getRemote}>{busy ? 'Consultando servidor…' : 'Consultar API propia'}</Button><a href="./reporte" target="_blank" rel="noreferrer">Ver catálogo generado en el servidor</a></View>{remote && <View style={s.confirm}><Text>Respuesta de API propia: {remote.products.length} productos y {remote.units.length} unidades. Tipo de cambio de referencia: {remote.exchange} MXN/USD.</Text>{remote.products.map(p => <Text key={p.id}>{p.name} · {money(price(remote, p.id))}</Text>)}<Button secondary onPress={importRemote}>Importar registros faltantes</Button></View>}</View>}
           <View style={s.card}><Text style={s.cardTitle}>Notificaciones de pedidos</Text><Text style={s.body}>Permiso actual: {notificationStatus}. Al habilitarlas recibirás una notificación local cuando guardes un pedido. Se generan en este dispositivo, incluso sin red, mientras usas la app.</Text><Button secondary onPress={requestNotification}>Activar y probar notificaciones</Button></View>
           {db && <View style={s.card}><Text style={s.cardTitle}>Costeo local</Text><Field label="Tipo de cambio MXN por USD" numeric value={exchange} onChange={setExchange} /><Button onPress={() => run(() => commit(validate({ ...db, exchange }), 'Tipo de cambio actualizado. Los documentos guardados conservan sus precios.'))}>Guardar tipo de cambio</Button></View>}
@@ -202,4 +205,4 @@ const s = StyleSheet.create({
   detail: { borderTopWidth: 1, borderColor: '#dce4de', paddingTop: 16, gap: 8 }, notice: { backgroundColor: '#e4efe8', padding: 16, borderRadius: 8, gap: 12 }, confirm: { backgroundColor: '#fff6e9', padding: 16, borderRadius: 8, gap: 14 }, footer: { fontSize: 13, color: '#617267', marginVertical: 20 },
 });
 
-createRoot(document.getElementById('root')).render(<App />);
+createRoot(document.getElementById('root')).render(<AuthGate>{(workspace, generation) => <App key={`${workspace?.key ?? 'local'}:${generation}`} workspace={workspace} />}</AuthGate>);

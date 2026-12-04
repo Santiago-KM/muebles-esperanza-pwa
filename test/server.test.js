@@ -17,3 +17,10 @@ test('vista del servidor produce HTML completo sin JavaScript del cliente', asyn
   assert.match(html, /<table>/); assert.match(html, /Silla de comedor/); assert.match(html, /2,778/);
   assert.equal(serverResponse(new Request('https://example.test/')), null);
 });
+test('configuración pública permite llave publicable y rechaza llaves secretas', async () => {
+  const request = new Request('https://example.test/api/config');
+  const env = { SUPABASE_URL: 'https://test.supabase.co', SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_test' };
+  assert.equal((await serverResponse(request, env).json()).configured, true);
+  const secretResponse = serverResponse(request, { ...env, SUPABASE_PUBLISHABLE_KEY: 'sb_secret_no_exponer' });
+  assert.equal(secretResponse.status, 503); assert.doesNotMatch(await secretResponse.text(), /sb_secret/);
+});

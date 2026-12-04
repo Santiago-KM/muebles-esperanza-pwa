@@ -10,7 +10,7 @@ const mime = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascri
 const server = createServer(async (req, res) => {
   try {
     const url = new URL(req.url, `http://127.0.0.1:${port}`);
-    const response = serverResponse(new Request(url, { method: req.method }));
+    const response = serverResponse(new Request(url, { method: req.method }), process.env);
     if (response) {
       res.writeHead(response.status, Object.fromEntries(response.headers)); res.end(Buffer.from(await response.arrayBuffer())); return;
     }

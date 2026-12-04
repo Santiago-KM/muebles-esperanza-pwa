@@ -1,7 +1,7 @@
 import { seed, price, money } from '../domain.js';
 
 const escape = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-export function serverResponse(request) {
+export function serverResponse(request, env = {}) {
   const url = new URL(request.url);
   const path = url.pathname;
   const headers = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' };
@@ -9,6 +9,17 @@ export function serverResponse(request) {
     headers['Content-Type'] = 'application/json; charset=utf-8';
     if (request.method !== 'GET') return new Response(JSON.stringify({ error: 'API de consulta. El CRUD de trabajo se guarda en el dispositivo.' }), { status: 405, headers: { ...headers, Allow: 'GET' } });
     if (path === '/api/health') return Response.json({ status: 'ok', service: 'muebles-esperanza-pwa' }, { headers });
+    if (path === '/api/config') {
+      const url = env.SUPABASE_URL;
+      const key = env.SUPABASE_PUBLISHABLE_KEY;
+      if (!url && !key) return Response.json({ configured: false }, { headers });
+      let validKey = typeof key === 'string' && key.startsWith('sb_publishable_');
+      if (!validKey && typeof key === 'string' && key.split('.').length === 3) {
+        try { validKey = JSON.parse(atob(key.split('.')[1].replaceAll('-', '+').replaceAll('_', '/'))).role === 'anon'; } catch { /* No se expone una llave desconocida. */ }
+      }
+      if (!/^https:\/\/[a-z0-9.-]+\/?$/i.test(url ?? '') || !validKey) return Response.json({ error: 'Configuración pública de Supabase inválida.' }, { status: 503, headers });
+      return Response.json({ configured: true, url, publishableKey: key }, { headers });
+    }
     if (path === '/api/catalog') return Response.json({ ...seed(), source: 'API propia Muebles Esperanza', fetchedAt: new Date().toISOString() }, { headers });
     return Response.json({ error: 'Ruta no encontrada.' }, { status: 404, headers });
   }

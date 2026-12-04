@@ -6,11 +6,12 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "vite build && node scripts/build-hosted.mjs",
-    "preview": "node scripts/serve.mjs",
+    "preview": "node --env-file-if-exists=.env.local scripts/serve.mjs",
     "test": "node --test test/*.test.js",
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@supabase/supabase-js": "2.119.2",
     "decimal.js": "^10.6.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
