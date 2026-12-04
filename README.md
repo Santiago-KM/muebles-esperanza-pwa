@@ -8,7 +8,7 @@ Dirección de publicación HTTPS: https://muebles-esperanza-220255.chicpony512.c
 
 Se añadió login con pestaña de registro directo y cierre de sesión mediante el SDK oficial de Supabase. Cada cuenta guarda su espacio de trabajo en PostgreSQL con RLS, y mantiene una copia offline separada por usuario. Las revisiones evitan sobrescribir cambios de otro dispositivo. El usuario autorizó desactivar la confirmación de correo para esta entrega académica. Configuración, modelo JSONB, importación de los datos anteriores y límites del modo offline: [guía de Supabase](docs/SUPABASE.md).
 
-Esta función se activa cuando el servidor tiene `SUPABASE_URL` y `SUPABASE_PUBLISHABLE_KEY`. En desarrollo sin esas variables se conserva la edición local anterior. La configuración del proyecto y el registro/login/CRUD reales fueron verificados con dos cuentas temporales que se retiraron después de la prueba. El reporte Word anterior describe la entrega local y debe actualizarse al entregar la edición con cuentas.
+Esta función se activa cuando el servidor tiene `SUPABASE_URL` y `SUPABASE_PUBLISHABLE_KEY`. En desarrollo sin esas variables se conserva la edición local anterior. La configuración del proyecto y el registro/login/CRUD reales fueron verificados con dos cuentas temporales que se retiraron después de la prueba. El Word de entrega fue actualizado para incluir login, Supabase y los nuevos resultados.
 
 Entrega independiente de la app Kotlin original. Interfaz con componentes `View`, `Text`, `TextInput`, `Pressable` y `StyleSheet` importados de `react-native`; Vite los resuelve a `react-native-web`. React Native está declarado como dependencia. Esta entrega tiene como destino web instalable; no genera un APK de React Native.
 
@@ -24,7 +24,7 @@ npm run preview
 
 Abrir `http://127.0.0.1:4173`. Para desarrollar: `npm run dev` (puerto 5173). El service worker se genera en la compilación de producción: demostrar instalación y modo sin conexión usando **build + preview**, no el servidor de desarrollo.
 
-No requiere Docker, el backend Kotlin/NestJS anterior, cuentas ni claves externas. El preview incluye una API propia de consulta y una vista HTML generada en el servidor. `npm run build` genera también `dist/server/index.js`, un Worker ESM con todos los recursos incluidos, para publicación HTTPS. En otro dispositivo hay que servirla mediante HTTPS para instalar y activar el service worker; HTTP por IP de LAN no cumple este requisito. Localhost es válido en la computadora.
+No requiere Docker ni el backend Kotlin/NestJS anterior. Para usar cuentas, configurar las variables públicas de Supabase indicadas en `.env.example`; la web publicada ya tiene esas variables. El preview incluye API propia y HTML generado en servidor. `npm run build` genera también `dist/server/index.js`, un Worker ESM para publicación HTTPS. HTTP por IP de LAN no habilita la instalación; localhost es válido en la computadora.
 
 ## Alcance
 
@@ -43,9 +43,9 @@ No requiere Docker, el backend Kotlin/NestJS anterior, cuentas ni claves externa
 
 ## Datos locales
 
-Los registros se guardan en `localStorage`, clave `muebles-esperanza-pwa-v1`. Se guardan antes de mostrar éxito; si el navegador rechaza la escritura, la operación muestra error. Los datos son por origen/navegador: `localhost`, `127.0.0.1` y otros puertos tienen almacenamientos diferentes. Los primeros datos se cargan como ejemplo cuando no existe almacenamiento previo. Si los datos existentes no pueden leerse, se muestra un error y se permite restaurar un respaldo sin sobrescribirlos automáticamente.
+Con cuentas activadas, PostgreSQL de Supabase es el almacenamiento remoto y `localStorage` mantiene una copia en `muebles-workspace-v1:<user_id>`. El guardado local ocurre antes de mostrar éxito; la barra de cuenta confirma por separado cuándo llegó a la nube. La clave `muebles-esperanza-pwa-v1` corresponde a la edición anterior sin cuentas y se conserva para importarla explícitamente. Los orígenes `localhost`, `127.0.0.1` y distintos puertos tienen cachés independientes.
 
-No hay sincronización entre dispositivos, autenticación ni roles, pagos, analítica o integración con el backend anterior. La API publicada contiene solo ejemplos y no recibe tus registros ni coordenadas. Descargar respaldos periódicamente: borrar datos del navegador, desinstalar con borrado de datos o usar modo privado puede eliminar el trabajo local. Los respaldos de pedidos pueden contener coordenadas si decidiste capturarlas.
+Hay autenticación y sincronización por cuenta con Supabase. No hay roles de administrador/empleado, pagos, analítica o integración con el backend anterior. La API de catálogo contiene solo ejemplos; el documento privado que se sincroniza a Supabase incluye los pedidos y sus coordenadas opcionales. Descargar respaldos periódicamente y sincronizar antes de borrar datos del navegador. Los respaldos también pueden contener coordenadas.
 
 ## Verificación
 

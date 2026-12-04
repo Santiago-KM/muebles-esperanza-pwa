@@ -36,4 +36,4 @@ Se ejecutó una prueba transaccional directamente en el proyecto real: tres iden
 
 Se completó además la prueba del servicio real con `scripts/check-live-supabase.mjs`: registro de dos cuentas temporales, login con contraseña, altas/consultas/ediciones/bajas de las seis entidades, lectura desde una caché nueva y bloqueo RLS entre cuentas. Las sesiones de prueba se cerraron y las dos cuentas QA se retiraron del proyecto. No se almacenaron contraseñas o tokens en archivos. Resultado final: 13 pruebas de lógica, 8 de navegador y 6 comprobaciones integradas contra Supabase real aprobadas.
 
-El documento Word de la entrega anterior describe la edición local previa; debe actualizarse si se entrega esta versión con cuentas.
+El documento Word de entrega se actualizó con el login, la persistencia en Supabase, el registro directo autorizado y los resultados de las pruebas nuevas.
