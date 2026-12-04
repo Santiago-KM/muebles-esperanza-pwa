@@ -8,7 +8,7 @@ Proyecto `muebles-esperanza-pwa`, referencia `kovicyiqblbxxomftugj`, región `us
 
 La API propia entrega únicamente `SUPABASE_URL` y `SUPABASE_PUBLISHABLE_KEY` desde `GET /api/config`. Se configuran como variables de ejecución del alojamiento, no dentro del código público. La llave publicable es apta para el navegador; nunca usar `service_role` ni `sb_secret_*`. El servidor rechaza esos tipos de llave. Para ejecución local copiar `.env.example` a `.env.local`, completar ambos valores y usar `npm run preview`. El archivo local está ignorado por Git.
 
-En Supabase Auth, usar correo y contraseña con confirmación de email. Configurar Site URL y Redirect URLs con `https://muebles-esperanza-220255.chicpony512.chatgpt.site/`; agregar `http://127.0.0.1:4173/` solamente para desarrollo. La configuración de redirección requiere acceso al panel web; el conector no expone esta operación.
+En Supabase Auth se usa correo y contraseña con registro directo, sin confirmar email, autorizado expresamente por el usuario para la entrega académica. El correo no se considera una identidad verificada. Esto permite al docente registrarse sin depender del SMTP incluido, que solo envía mensajes a miembros de la organización. Para usar la app fuera de esta demostración, configurar SMTP propio y volver a habilitar la confirmación. Site URL y Redirect URLs ya apuntan a `https://muebles-esperanza-220255.chicpony512.chatgpt.site/`. No se habilitaron accesos anónimos.
 
 Sin configuración, la app conserva la edición local previa para desarrollo y compatibilidad. Con Supabase configurado, el formulario de login protege la entrada al espacio de trabajo; la protección real de datos remotos la aplican Supabase Auth y RLS. No existe acceso de invitado a los registros guardados en Supabase.
 
@@ -20,7 +20,7 @@ La migración `supabase/migrations/20261203_001_user_workspaces.sql` crea `publi
 
 ## Flujo de sincronización
 
-El SDK oficial gestiona registro, login, confirmación de correo, sesión y logout. No se guardan contraseñas en el almacenamiento propio de la app. La caché de datos se guarda por ID de cuenta bajo `muebles-workspace-v1:<user_id>`; el SDK mantiene su sesión por separado.
+El SDK oficial gestiona registro, login, sesión y logout. La interfaz admite también proyectos con confirmación de correo, aunque en esta entrega el registro abre inmediatamente la cuenta. No se guardan contraseñas en el almacenamiento propio de la app. La caché de datos se guarda por ID de cuenta bajo `muebles-workspace-v1:<user_id>`; el SDK mantiene su sesión por separado.
 
 Las operaciones CRUD primero guardan una copia durable del documento en el dispositivo y luego la sincronizan con PostgreSQL. La barra de cuenta distingue guardado en Supabase, pendientes, errores y modo offline. El servidor usa comparación de revisión: otro dispositivo no puede sobrescribirse silenciosamente. Ante conflicto, se conserva la edición local, se puede descargar un respaldo desde Datos y respaldo y se ofrece cargar la versión de la nube con confirmación.
 
@@ -34,4 +34,6 @@ La copia de la versión anterior no se asigna automáticamente a ninguna cuenta.
 
 Se ejecutó una prueba transaccional directamente en el proyecto real: tres identidades temporales, lectura propia, bloqueo de lectura/escritura/eliminación ajena y rechazo de inserción con otro propietario. Terminó con `ROLLBACK`; no se conservaron usuarios ni registros de prueba. El asesor de Supabase no informó problemas de seguridad, rendimiento ni salud después de crear el esquema.
 
-Antes de finalizar la publicación se debe comprobar registro/confirmación/login reales, los destinos de correo y el funcionamiento en el navegador final. El documento Word de la entrega anterior describe la edición local previa; debe actualizarse si se entrega esta versión con cuentas.
+Se completó además la prueba del servicio real con `scripts/check-live-supabase.mjs`: registro de dos cuentas temporales, login con contraseña, altas/consultas/ediciones/bajas de las seis entidades, lectura desde una caché nueva y bloqueo RLS entre cuentas. Las sesiones de prueba se cerraron y las dos cuentas QA se retiraron del proyecto. No se almacenaron contraseñas o tokens en archivos. Resultado final: 13 pruebas de lógica, 8 de navegador y 6 comprobaciones integradas contra Supabase real aprobadas.
+
+El documento Word de la entrega anterior describe la edición local previa; debe actualizarse si se entrega esta versión con cuentas.

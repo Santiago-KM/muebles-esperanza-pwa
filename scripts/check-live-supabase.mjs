@@ -13,7 +13,8 @@ const input = await new Promise(resolve => {
   process.stdin.setEncoding('utf8');
   const receive = chunk => {
     value += chunk;
-    if (value.includes('\n')) { process.stdin.off('data', receive); if (process.stdin.isTTY) process.stdin.setRawMode(false); process.stdin.pause(); resolve(JSON.parse(value.trim())); }
+    if (value.includes('\u0003')) process.exit(130);
+    if (value.includes('\n') || value.includes('\r')) { process.stdin.off('data', receive); if (process.stdin.isTTY) process.stdin.setRawMode(false); process.stdin.pause(); resolve(JSON.parse(value.trim())); }
   };
   process.stdin.on('data', receive); process.stdout.write('Ready for public Supabase configuration on stdin.\n');
 });

@@ -6,9 +6,9 @@ Dirección de publicación HTTPS: https://muebles-esperanza-220255.chicpony512.c
 
 ## Actualización con cuentas y Supabase
 
-Se añadió login con pestaña de registro, confirmación por correo y cierre de sesión mediante el SDK oficial de Supabase. Cada cuenta guarda su espacio de trabajo en PostgreSQL con RLS, y mantiene una copia offline separada por usuario. Las revisiones evitan sobrescribir cambios de otro dispositivo. Configuración, modelo JSONB, importación de los datos anteriores y límites del modo offline: [guía de Supabase](docs/SUPABASE.md).
+Se añadió login con pestaña de registro directo y cierre de sesión mediante el SDK oficial de Supabase. Cada cuenta guarda su espacio de trabajo en PostgreSQL con RLS, y mantiene una copia offline separada por usuario. Las revisiones evitan sobrescribir cambios de otro dispositivo. El usuario autorizó desactivar la confirmación de correo para esta entrega académica. Configuración, modelo JSONB, importación de los datos anteriores y límites del modo offline: [guía de Supabase](docs/SUPABASE.md).
 
-Esta función se activa cuando el servidor tiene `SUPABASE_URL` y `SUPABASE_PUBLISHABLE_KEY`. En desarrollo sin esas variables se conserva la edición local anterior. No se considera listo el servicio real hasta configurar la URL de confirmación de correo y comprobar el acceso con una cuenta real. El reporte Word anterior describe la entrega local y debe actualizarse al entregar la edición con cuentas.
+Esta función se activa cuando el servidor tiene `SUPABASE_URL` y `SUPABASE_PUBLISHABLE_KEY`. En desarrollo sin esas variables se conserva la edición local anterior. La configuración del proyecto y el registro/login/CRUD reales fueron verificados con dos cuentas temporales que se retiraron después de la prueba. El reporte Word anterior describe la entrega local y debe actualizarse al entregar la edición con cuentas.
 
 Entrega independiente de la app Kotlin original. Interfaz con componentes `View`, `Text`, `TextInput`, `Pressable` y `StyleSheet` importados de `react-native`; Vite los resuelve a `react-native-web`. React Native está declarado como dependencia. Esta entrega tiene como destino web instalable; no genera un APK de React Native.
 
